@@ -8,6 +8,7 @@ A ChatGPT-style web application: the user holds a continuous conversation with a
 
 - Continuous conversation: the full history is sent to the AI with every message, so it answers in context.
 - Home page ("What's on the agenda today?") with an "Ask anything" input; user and AI messages are displayed on opposite sides.
+- "Recent Chats" sidebar: lists the saved conversations and reopens any of them to continue it.
 - "New chat" button to start a fresh conversation.
 - About page (the project and the developer), with a main menu to navigate between Home and About.
 - Every conversation and message is saved in MySQL, each message records who wrote it (user or assistant).
@@ -39,6 +40,12 @@ The Backend uses Node.js, so its dependencies are listed in `package.json` (inst
 
 Each conversation has a unique `id`. The `role` column tells whether a message was written by the user or by the AI. Deleting a conversation deletes its messages (`ON DELETE CASCADE`).
 
+The `Database` folder contains:
+
+- `schema.sql`: creates the database and the tables
+- `chatgpt_clone_export.sql`: full export of the database (structure and data)
+- `schema.png`: the schema above
+
 ## Run the project
 
 ### 1. Database
@@ -49,6 +56,8 @@ Open the MySQL client and run the script:
 mysql -u root -p
 source Database/schema.sql;
 ```
+
+(or import `Database/chatgpt_clone_export.sql` to get the exported data too)
 
 ### 2. Backend
 
@@ -77,13 +86,14 @@ Open the address shown in the terminal.
 
 ## API routes
 
-| Method | Route                             | Description                         |
-| ------ | --------------------------------- | ----------------------------------- |
-| POST   | `/api/conversations`              | Create a conversation               |
-| GET    | `/api/conversations/:id/messages` | Get the messages of a conversation  |
-| POST   | `/api/conversations/:id/messages` | Send a message and get the AI reply |
+| Method | Route                             | Description                                     |
+| ------ | --------------------------------- | ----------------------------------------------- |
+| POST   | `/api/conversations`              | Create a conversation                           |
+| GET    | `/api/conversations`              | List the recent conversations (id, date, title) |
+| GET    | `/api/conversations/:id/messages` | Get the messages of a conversation              |
+| POST   | `/api/conversations/:id/messages` | Send a message and get the AI reply             |
 
-A Postman collection is included in the `Backend` folder.
+A Postman collection (`Chat Gpt Clone.postman_collection.json`) is included in the `Backend` folder.
 
 ## Author
 
