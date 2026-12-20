@@ -16,6 +16,25 @@ router.post("/", async (_req, res) => {
   }
 });
 
+router.get("/", async (_req, res) => {
+  try {
+    const [rows] = await pool.query(
+      `SELECT c.id, c.created_at,
+        (SELECT LEFT(m.content, 60) FROM messages m
+          WHERE m.conversation_id = c.id AND m.role = 'user'
+          ORDER BY m.id LIMIT 1) AS title
+       FROM conversations c
+       WHERE EXISTS (SELECT 1 FROM messages m WHERE m.conversation_id = c.id)
+       ORDER BY c.id DESC
+       LIMIT 20`,
+    );
+    res.json(rows);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Could not load conversations" });
+  }
+});
+
 router.get("/:id/messages", async (req, res) => {
   try {
     const id = Number(req.params.id);
@@ -29,6 +48,7 @@ router.get("/:id/messages", async (req, res) => {
     res.status(500).json({ error: "Could not load messages" });
   }
 });
+
 router.post("/:id/messages", async (req, res) => {
   const id = Number(req.params.id);
   const content =
@@ -72,4 +92,5 @@ router.post("/:id/messages", async (req, res) => {
     res.status(500).json({ error: "Could not get a reply" });
   }
 });
+
 export default router;
